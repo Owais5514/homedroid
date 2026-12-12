@@ -45,6 +45,75 @@
     }
   },
   {
+    "id": "nextcloud",
+    "name": "Nextcloud",
+    "description": "Self-hosted file sync, calendar, contacts and office suite. Uses nginx + PHP-FPM with SQLite.",
+    "port": 8085,
+    "setupNotice": true,
+    "size": "≈ 250 MB",
+    "install": "apk add --no-cache nextcloud-sqlite nginx php83-fpm php83-sqlite3 php83-gd php83-curl php83-zip php83-xml php83-mbstring php83-intl php83-ctype php83-dom php83-fileinfo php83-iconv php83-json php83-openssl php83-pdo_sqlite php83-posix php83-session php83-simplexml php83-xmlreader php83-xmlwriter\\nmkdir -p /var/lib/nextcloud/data /run/nginx\\n# nginx config for Nextcloud on port 8085\\ncat > /etc/nginx/http.d/nextcloud.conf <<'NGINX'\\nserver {\\n    listen 8085;\\n    server_name _;\\n    root /usr/share/webapps/nextcloud;\\n    client_max_body_size 10G;\\n    fastcgi_buffers 64 4K;\\n\\n    index index.php index.html;\\n\\n    location = /robots.txt {\\n        allow all;\\n        log_not_found off;\\n        access_log off;\\n    }\\n\\n    location = /favicon.ico {\\n        log_not_found off;\\n        access_log off;\\n    }\\n\\n    location / {\\n        try_files $uri $uri/ /index.php$request_uri;\\n    }\\n\\n    location ~ \\\\.php(?:$|/) {\\n        fastcgi_split_path_info ^(.+\\\\.php)(/.+)$;\\n        include fastcgi_params;\\n        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;\\n        fastcgi_param PATH_INFO $fastcgi_path_info;\\n        fastcgi_param HTTPS on;\\n        fastcgi_pass 127.0.0.1:9000;\\n    }\\n\\n    location ~ ^/(?:build|tests|config|lib|3rdparty|templates|data)/ {\\n        deny all;\\n    }\\n    location ~ ^/(?:\\\\.|autotest|occ|issue|indie|db_|console) {\\n        deny all;\\n    }\\n}\\nNGINX\\n# Disable default nginx site\\nmv -f /etc/nginx/http.d/default.conf /etc/nginx/http.d/default.conf.bak 2>/dev/null || true\\n# PHP-FPM config\\nsed -i 's/^listen = .*/listen = 127.0.0.1:9000/' /etc/php83/php-fpm.d/www.conf\\n# Permissions (nginx user owns data; chown -R skipped on PRoot for /usr/share/webapps/nextcloud)\\nchown -R nginx:nginx /var/lib/nextcloud /etc/nextcloud 2>/dev/null || true",
+    "uninstall": "apk del nextcloud-sqlite nginx php83-fpm php83-sqlite3 php83-gd php83-curl php83-zip php83-xml php83-mbstring php83-intl php83-ctype php83-dom php83-fileinfo php83-iconv php83-json php83-openssl php83-pdo_sqlite php83-posix php83-session php83-simplexml php83-xmlreader php83-xmlwriter; rm -f /etc/nginx/http.d/nextcloud.conf; mv -f /etc/nginx/http.d/default.conf.bak /etc/nginx/http.d/default.conf 2>/dev/null || true",
+    "data": [
+      "/var/lib/nextcloud",
+      "/etc/nextcloud"
+    ],
+    "services": [
+      {
+        "name": "php-fpm",
+        "run": [
+          "/usr/sbin/php-fpm83",
+          "-F",
+          "-R"
+        ],
+        "env": {}
+      },
+      {
+        "name": "nginx",
+        "run": [
+          "/usr/sbin/nginx",
+          "-g",
+          "daemon off;"
+        ],
+        "env": {}
+      }
+    ],
+    "storage": {
+      "path": "/var/lib/nextcloud/data",
+      "label": "Nextcloud data"
+    },
+    "notice": {
+      "pattern": "^Nextcloud is ready at",
+      "text": "Nextcloud is ready at http://<phone-ip>:8085 — complete the setup wizard (SQLite, data dir /var/lib/nextcloud/data)"
+    },
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "nextcloud-sqlite",
+        "nginx",
+        "php83-fpm",
+        "php83-sqlite3",
+        "php83-gd",
+        "php83-curl",
+        "php83-zip",
+        "php83-xml",
+        "php83-mbstring",
+        "php83-intl",
+        "php83-ctype",
+        "php83-dom",
+        "php83-fileinfo",
+        "php83-iconv",
+        "php83-json",
+        "php83-openssl",
+        "php83-pdo_sqlite",
+        "php83-posix",
+        "php83-session",
+        "php83-simplexml",
+        "php83-xmlreader",
+        "php83-xmlwriter"
+      ]
+    }
+  },
+  {
     "id": "audiobookshelf",
     "name": "Audiobookshelf",
     "description": "Stream audiobooks and podcasts and sync your listening progress across devices.",
